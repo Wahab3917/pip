@@ -42,11 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -61,7 +56,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,7 +79,6 @@ import one.mindly.pip.core.capture.EngineStatus
 import one.mindly.pip.core.settings.PipSettings
 import one.mindly.pip.core.storage.Thought
 import one.mindly.pip.core.storage.ThoughtStatus
-import kotlinx.coroutines.launch
 import one.mindly.pip.ui.components.ConfirmDialog
 import one.mindly.pip.ui.components.Seed
 import one.mindly.pip.ui.components.Wordmark
@@ -152,24 +145,7 @@ fun HomeScreen(
     val done = state.thoughts.filter { it.doneAt != null }.sortedByDescending { it.doneAt }
     var doneExpanded by rememberSaveable { mutableStateOf(false) }
 
-    // Checking off shows "Marked done · Undo" for a few seconds, so a stray tap costs nothing.
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val resources = LocalContext.current.resources
-    val undoLabel = stringResource(R.string.done_undo)
-    fun setDone(thoughts: List<Thought>, isDone: Boolean) {
-        onSetDone(thoughts, isDone)
-        if (!isDone) return
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            val result = snackbar.showSnackbar(
-                message = resources.getQuantityString(R.plurals.done_snackbar, thoughts.size, thoughts.size),
-                actionLabel = undoLabel,
-                duration = SnackbarDuration.Short,
-            )
-            if (result == SnackbarResult.ActionPerformed) onSetDone(thoughts, false)
-        }
-    }
+    fun setDone(thoughts: List<Thought>, isDone: Boolean) = onSetDone(thoughts, isDone)
 
     Scaffold(
         topBar = {
@@ -302,24 +278,6 @@ fun HomeScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = PipSpacing.l),
             ) {
                 SeedButton(onClick = onCatch)
-            }
-
-            SnackbarHost(
-                hostState = snackbar,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = PipSpacing.m)
-                    .padding(bottom = PipSpacing.snackbarBottom),
-            ) { data ->
-                val colors = MaterialTheme.colorScheme
-                Snackbar(
-                    data,
-                    shape = MaterialTheme.shapes.medium,
-                    containerColor = colors.inverseSurface,
-                    contentColor = colors.inverseOnSurface,
-                    actionColor = colors.inversePrimary,
-                )
             }
         }
     }

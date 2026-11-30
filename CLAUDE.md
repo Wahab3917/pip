@@ -152,8 +152,7 @@ One job at a time = one copy of the model in memory. Threads: min(cores, 4).
 the user wants the check INSIDE the opened idea (note sheet: empty circle → green `task_alt` with "Done · tap to undo") and a
 swipe to the RIGHT on a card (`SwipeableThought`: green "Done" revealed behind it; on a done card a quiet "Not done" puts it
 back). Checked ideas move out of the day groups into a collapsed "Done · N" group at the bottom (`DoneHeader`, state saved),
-shown flat with a line through the text; a "Marked done · Undo" snackbar (4 s, above the seed button, `inverseSurface` +
-`inversePrimary` colours) undoes it. Swiping is off in selection mode; TalkBack gets a custom action instead. GOTCHA: the swipe
+shown flat with a line through the text. NO "Undo" toast (user, 2026-12-01: didn't want it); undo = swipe it back or uncheck it. Swiping is off in selection mode; TalkBack gets a custom action instead. GOTCHA: the swipe
 state must NOT be saved (`LocalSaveableStateRegistry provides null` in `SwipeableThought`): the list key is the same in both groups,
 so a saved "dismissed" value was restored and left the card stuck off screen after swiping it back. Selection mode: a check
 button next to the bin marks all selected done (or back, if they are all done). `MigrationTest` (room-testing + the exported schemas as androidTest assets; test builds force
