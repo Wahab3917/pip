@@ -147,15 +147,18 @@ READY with the text, or FAILED (note screen has "Try again"). On start the job p
 CAUGHT (a crash mid-job); `PipApp` also starts the job on every launch, so old Phase-1 notes get transcribed.
 One job at a time = one copy of the model in memory. Threads: min(cores, 4).
 
-### Checking ideas off (v1.1, option A of the user's mockups)
-`ThoughtRepository.setDone(thoughts, done)` sets/clears `doneAt` (nothing is deleted). Pocket: a `CheckCircle` (22 dp circle, 44 dp tap
-area) on each card; checking moves the idea out of the day groups into a collapsed "Done · N" group at the bottom
-(`DoneHeader`, state saved), done cards are dimmed with a line through the text; a "Marked done · Undo" snackbar (4 s,
-above the seed button, `inverseSurface` + `inversePrimary` colours) undoes it. Note sheet: a check button (empty circle →
-green `task_alt` with "Done · tap to undo"). Selection mode: a check button next to the bin marks all selected done (or back,
-if they are all done). `MigrationTest` (room-testing + the exported schemas as androidTest assets; test builds force
+### Checking ideas off (v1.1, user's call 2026-12-01: no circles on the cards)
+`ThoughtRepository.setDone(thoughts, done)` sets/clears `doneAt` (nothing is deleted). Pocket cards have NO check control:
+the user wants the check INSIDE the opened idea (note sheet: empty circle → green `task_alt` with "Done · tap to undo") and a
+swipe to the RIGHT on a card (`SwipeableThought`: green "Done" revealed behind it; on a done card a quiet "Not done" puts it
+back). Checked ideas move out of the day groups into a collapsed "Done · N" group at the bottom (`DoneHeader`, state saved),
+shown flat with a line through the text; a "Marked done · Undo" snackbar (4 s, above the seed button, `inverseSurface` +
+`inversePrimary` colours) undoes it. Swiping is off in selection mode; TalkBack gets a custom action instead. GOTCHA: the swipe
+state must NOT be saved (`LocalSaveableStateRegistry provides null` in `SwipeableThought`): the list key is the same in both groups,
+so a saved "dismissed" value was restored and left the card stuck off screen after swiping it back. Selection mode: a check
+button next to the bin marks all selected done (or back, if they are all done). `MigrationTest` (room-testing + the exported schemas as androidTest assets; test builds force
 kotlinx-serialization 1.9.0 because the build pins 1.7.3, which crashes room-testing) and `NoteEditingTest` cover it.
-Rejected alternatives: B (done ideas stay in place, an eye hides them) and C (swipe + To do / Done tabs).
+Rejected: a check circle on every card (first built, user didn't want it), done ideas staying in place with an eye to hide them, To do / Done tabs.
 
 ### Edit and delete (note sheet)
 Edit (pencil) is offered only when the status is READY or FAILED, so the job can't overwrite the user's words;

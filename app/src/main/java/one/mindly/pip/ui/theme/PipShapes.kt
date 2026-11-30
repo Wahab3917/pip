@@ -41,11 +41,6 @@ object PipSpacing {
     val overlayIcon = 28.dp
     val overlayButtonGap = 40.dp
 
-    /** The check circle on a thought: the visible circle, its tap area, and the tick inside. */
-    val checkCircle = 22.dp
-    val checkHit = 44.dp
-    val checkIcon = 14.dp
-
     /** Distance from the bottom of the screen to the "Marked done · Undo" bar (it sits above the seed button). */
     val snackbarBottom = 104.dp
 

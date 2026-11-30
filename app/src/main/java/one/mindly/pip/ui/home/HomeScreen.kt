@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -46,11 +48,17 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,14 +66,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,7 +86,6 @@ import one.mindly.pip.core.settings.PipSettings
 import one.mindly.pip.core.storage.Thought
 import one.mindly.pip.core.storage.ThoughtStatus
 import kotlinx.coroutines.launch
-import one.mindly.pip.ui.components.CheckCircle
 import one.mindly.pip.ui.components.ConfirmDialog
 import one.mindly.pip.ui.components.Seed
 import one.mindly.pip.ui.components.Wordmark
@@ -106,9 +114,10 @@ data class PermissionState(
  * Tapping a thought opens it (MainActivity shows the NoteSheet). Long-pressing one starts
  * selecting, for deleting or checking off several at once; back (or ✕) stops selecting.
  *
- * Checking an idea off (the circle on its left) moves it into a "Done" group at the bottom of the list,
- * collapsed until you open it, and a bar offers Undo. Nothing is deleted; a done idea can be unchecked,
- * opened, edited and played like any other.
+ * Checking an idea off (swipe it to the right, or use the check inside the opened idea) moves it into a
+ * "Done" group at the bottom of the list, collapsed until you open it, and a bar offers Undo. Swiping a
+ * done idea to the right puts it back. Nothing is deleted; a done idea can be opened, edited and played
+ * like any other.
  * Stateless apart from the selection: it draws [state] and reports taps through callbacks.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -238,15 +247,21 @@ fun HomeScreen(
                         )
                     }
                     items(thoughts, key = { it.id }) { thought ->
-                        ThoughtCard(
+                        SwipeableThought(
                             thought,
-                            selected = if (selecting) thought.id.toString() in selectedIds else null,
-                            onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
-                            onLongClick = { toggle(thought) },
-                            onPlay = { onPlay(thought) },
-                            onCheck = { setDone(listOf(thought), true) },
+                            swipeEnabled = !selecting,
+                            onSwiped = { setDone(listOf(thought), true) },
                             modifier = Modifier.animateItem(placementSpec = PipMotion.listItemPlacement),
-                        )
+                        ) {
+                            ThoughtCard(
+                                thought,
+                                selected = if (selecting) thought.id.toString() in selectedIds else null,
+                                onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
+                                onLongClick = { toggle(thought) },
+                                onPlay = { onPlay(thought) },
+                                onToggleDone = { setDone(listOf(thought), true) },
+                            )
+                        }
                     }
                 }
                 if (done.isNotEmpty()) {
@@ -260,15 +275,21 @@ fun HomeScreen(
                     }
                     if (doneExpanded) {
                         items(done, key = { it.id }) { thought ->
-                            ThoughtCard(
+                            SwipeableThought(
                                 thought,
-                                selected = if (selecting) thought.id.toString() in selectedIds else null,
-                                onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
-                                onLongClick = { toggle(thought) },
-                                onPlay = { onPlay(thought) },
-                                onCheck = { setDone(listOf(thought), false) },
+                                swipeEnabled = !selecting,
+                                onSwiped = { setDone(listOf(thought), false) },
                                 modifier = Modifier.animateItem(placementSpec = PipMotion.listItemPlacement),
-                            )
+                            ) {
+                                ThoughtCard(
+                                    thought,
+                                    selected = if (selecting) thought.id.toString() in selectedIds else null,
+                                    onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
+                                    onLongClick = { toggle(thought) },
+                                    onPlay = { onPlay(thought) },
+                                    onToggleDone = { setDone(listOf(thought), false) },
+                                )
+                            }
                         }
                     }
                 }
@@ -372,8 +393,9 @@ private fun MiniSwitch(checked: Boolean) {
 /**
  * A thought: its text in the serif, up to 3 lines, then the time and length. Before there's
  * text, a shimmer and "Writing it down…" (or what went wrong) with a play button, so the
- * recording is always one tap away. [selected] is null outside selection mode; then the circle on the
- * left checks the idea off (empty = live, ticked = done, shown dimmed with a line through its text).
+ * recording is always one tap away. [selected] is null outside selection mode. A done idea is shown flatter
+ * (paper instead of card colour, grey text) with a line through its text. [onToggleDone] is the screen-reader
+ * equivalent of swiping the card.
  */
 @Composable
 private fun ThoughtCard(
@@ -382,7 +404,7 @@ private fun ThoughtCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onPlay: () -> Unit,
-    onCheck: () -> Unit,
+    onToggleDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -390,6 +412,7 @@ private fun ThoughtCard(
     val shape = MaterialTheme.shapes.medium
     val text = thought.transcript?.takeIf { thought.status == ThoughtStatus.READY && it.isNotBlank() }
     val isDone = thought.doneAt != null
+    val doneLabel = stringResource(if (isDone) R.string.done_unmark else R.string.done_mark)
     val seconds = (thought.durationMs / 1000).toInt()
     val meta = DateFormat.getTimeFormat(context).format(Date(thought.createdAt.toEpochMilli())) +
         " · " + stringResource(R.string.thought_duration, seconds / 60, seconds % 60)
@@ -397,18 +420,22 @@ private fun ThoughtCard(
     Row(
         modifier
             .fillMaxWidth()
-            .alpha(if (isDone) 0.6f else 1f)
             .clip(shape)
-            .background(if (selected == true) colors.primaryContainer else colors.surfaceContainer)
+            .background(
+                when {
+                    selected == true -> colors.primaryContainer
+                    isDone -> colors.background
+                    else -> colors.surfaceContainer
+                }
+            )
             .border(PipSpacing.hairline, if (selected == true) colors.primary else colors.outlineVariant, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            // The check circle has its own 44 dp tap area, so the card's left padding is smaller when it shows.
-            .padding(start = if (selected == null) PipSpacing.xs else PipSpacing.m, end = PipSpacing.s, top = 10.dp, bottom = 10.dp),
+            .semantics { customActions = listOf(CustomAccessibilityAction(doneLabel) { onToggleDone(); true }) }
+            .padding(start = PipSpacing.m, end = PipSpacing.s, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PipSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(PipSpacing.s),
     ) {
         if (selected != null) Checkbox(checked = selected, onCheckedChange = { onClick() })
-        else CheckCircle(checked = isDone, onToggle = onCheck)
         Column(Modifier.weight(1f).padding(end = PipSpacing.s), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when {
                 text != null -> Text(
@@ -443,6 +470,79 @@ private fun ThoughtCard(
         }
     }
 }
+
+/**
+ * Swipe an idea to the right to check it off (a green "Done" is revealed behind it); swipe a done idea to
+ * the right to put it back. The card never ends up off screen: once the idea changes group, the swipe state
+ * is reset (the `key`), and the Room update moves the card to its new place.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeableThought(
+    thought: Thought,
+    swipeEnabled: Boolean,
+    onSwiped: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val isDone = thought.doneAt != null
+    // The swipe state is deliberately NOT saved: a saved "dismissed" value would be restored when the idea
+    // changes group (same list key) and leave the card stuck off screen. Mid-swipe state is worth nothing.
+    CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
+        key(isDone) {
+            val state = rememberSwipeToDismissBoxState(
+                confirmValueChange = { target ->
+                    if (target == SwipeToDismissBoxValue.StartToEnd) {
+                        onSwiped()
+                        true
+                    } else {
+                        false
+                    }
+                },
+                positionalThreshold = { width -> width * SWIPE_THRESHOLD },
+            )
+            SwipeToDismissBox(
+                state = state,
+                modifier = modifier,
+                enableDismissFromStartToEnd = swipeEnabled,
+                enableDismissFromEndToStart = false,
+                backgroundContent = { SwipeReveal(isDone) },
+                content = { content() },
+            )
+        }
+    }
+}
+
+/** What the swipe uncovers: green "Done" for a live idea, a quiet "Not done" for a done one. */
+@Composable
+private fun SwipeReveal(isDone: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val background = if (isDone) colors.secondaryContainer else colors.primary
+    val foreground = if (isDone) colors.onSecondaryContainer else colors.onPrimary
+    Row(
+        Modifier
+            .fillMaxSize()
+            .clip(MaterialTheme.shapes.medium)
+            .background(background)
+            .padding(horizontal = PipSpacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(if (isDone) R.drawable.ic_circle_outline else R.drawable.ic_check),
+            contentDescription = null,
+            tint = foreground,
+        )
+        Spacer(Modifier.width(PipSpacing.s))
+        Text(
+            stringResource(if (isDone) R.string.done_swipe_back else R.string.done_swipe_done),
+            style = MaterialTheme.typography.titleSmall,
+            color = foreground,
+        )
+    }
+}
+
+/** How far across the card (as a share of its width) a swipe must go to count. */
+private const val SWIPE_THRESHOLD = 0.4f
 
 /** "Done · 3" with a chevron: opens and closes the group of checked-off ideas. */
 @Composable
