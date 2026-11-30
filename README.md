@@ -14,7 +14,7 @@
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white">
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
   <img alt="100% offline" src="https://img.shields.io/badge/network-none-3E8E5E">
-  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey">
+  <img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-blue">
 </p>
 
 <p align="center">
@@ -231,4 +231,4 @@ Search, export, onboarding, a cheaper always-on wake word (only run the model wh
 
 ## License
 
-[MIT](LICENSE). The models, libraries, fonts and logo above keep their own licenses.
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the attributions. The models, libraries, fonts and logo above keep their own licenses.

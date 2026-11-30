@@ -1,0 +1,18 @@
+Pip
+Copyright 2026 Abdul Wahab
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes work by others, each under its own license:
+
+- Logo: "Sunflower Seed" by Amethyst Studio, from the Noun Project
+  (https://thenounproject.com), licensed under CC BY 3.0
+  (https://creativecommons.org/licenses/by/3.0/). Recoloured and filled for Pip.
+- Wake-word front end (melspectrogram.onnx, embedding_model.onnx): openWakeWord,
+  Apache License 2.0 (https://github.com/dscripka/openWakeWord).
+- sherpa-onnx (speech recognition and voice activity detection): Apache License 2.0
+  (https://github.com/k2-fsa/sherpa-onnx).
+- Whisper base.en speech model: OpenAI, MIT License (https://github.com/openai/whisper).
+- Silero VAD model: MIT License (https://github.com/snakers4/silero-vad).
+- ONNX Runtime: MIT License (https://onnxruntime.ai/).
+- Fonts Newsreader and Instrument Sans: SIL Open Font License 1.1 (copies in licenses/).
