@@ -68,4 +68,5 @@ private fun animated(target: ColorScheme, spec: AnimationSpec<Color>): ColorSche
     onError = animate(target.onError, spec),
     inverseSurface = animate(target.inverseSurface, spec),
     inverseOnSurface = animate(target.inverseOnSurface, spec),
+    inversePrimary = animate(target.inversePrimary, spec),
 )

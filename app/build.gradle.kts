@@ -66,11 +66,25 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        // The exported database schemas (app/schemas) let MigrationTest open a version-1 database.
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
     packaging {
         jniLibs {
             // abiFilters drops these from the APK, but the native-library merge runs first and would
             // trip over sherpa's and onnxruntime-android's x86 copies of libonnxruntime.so.
             excludes += setOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
+        }
+    }
+}
+
+// Room's migration-test tool reads the exported schemas with kotlinx-serialization 1.8+, but the build pins an older
+// 1.7.3, which crashes it (AbstractMethodError). Use a newer one for the test builds only; the app is unaffected.
+configurations.matching { it.name.contains("AndroidTest") }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlinx" && requested.name.startsWith("kotlinx-serialization")) {
+            useVersion("1.9.0")
         }
     }
 }
@@ -104,6 +118,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    androidTestImplementation(libs.androidx.room.testing) // Checks database migrations against the exported schemas.
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

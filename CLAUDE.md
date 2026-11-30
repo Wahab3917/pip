@@ -5,7 +5,7 @@ appears. Trigger → short "listening" cue → speak → after ~2 s of silence a
 and the note is saved. Three triggers: say "Hey Pip" (when switched on), tap the "Pip" tile in the
 quick-settings panel (works on the lock screen), or tap "Catch" on the home-screen widget.
 In the background each note is then transcribed offline; opening a note shows the text with
-the recording above it, and lets you edit the text or delete the note. Everything stays on the device.
+the recording above it, and lets you edit the text, check it off as done, or delete the note. Everything stays on the device.
 
 **Scope is deliberately small (user decision, 2026-11-21): Pip only saves ideas.** No categories,
 tasks, reminders or a second tile. Notes are in English.
@@ -133,7 +133,8 @@ one.mindly.pip
 `Thought(id: UUID, createdAt: Instant, audioPath (relative to filesDir), durationMs, transcript?,
 category: IDEA|TASK|REMINDER|SHOPPING|THOUGHT (default THOUGHT), categorySource: RULE|USER,
 remindAt?, status: CAUGHT|TRANSCRIBING|READY|FAILED, state: POCKET|PLANTED|LET_GO)`.
-`category`, `categorySource` and `remindAt` are unused since the scope cut (kept: removing columns needs a
+`doneAt: Instant?` (database VERSION 2, `PipDatabase.MIGRATION_1_2` = `ALTER TABLE thoughts ADD COLUMN doneAt INTEGER`)
+is when the user checked the idea off; null = live. `category`, `categorySource` and `remindAt` are unused since the scope cut (kept: removing columns needs a
 migration, and unused columns cost nothing). Schema changes need a version bump + Migration. Never use
 destructive migration.
 
@@ -145,6 +146,16 @@ APPEND_OR_REPLACE) that works through every CAUGHT thought, oldest first: status
 READY with the text, or FAILED (note screen has "Try again"). On start the job puts TRANSCRIBING rows back to
 CAUGHT (a crash mid-job); `PipApp` also starts the job on every launch, so old Phase-1 notes get transcribed.
 One job at a time = one copy of the model in memory. Threads: min(cores, 4).
+
+### Checking ideas off (v1.1, option A of the user's mockups)
+`ThoughtRepository.setDone(thoughts, done)` sets/clears `doneAt` (nothing is deleted). Pocket: a `CheckCircle` (22 dp circle, 44 dp tap
+area) on each card; checking moves the idea out of the day groups into a collapsed "Done · N" group at the bottom
+(`DoneHeader`, state saved), done cards are dimmed with a line through the text; a "Marked done · Undo" snackbar (4 s,
+above the seed button, `inverseSurface` + `inversePrimary` colours) undoes it. Note sheet: a check button (empty circle →
+green `task_alt` with "Done · tap to undo"). Selection mode: a check button next to the bin marks all selected done (or back,
+if they are all done). `MigrationTest` (room-testing + the exported schemas as androidTest assets; test builds force
+kotlinx-serialization 1.9.0 because the build pins 1.7.3, which crashes room-testing) and `NoteEditingTest` cover it.
+Rejected alternatives: B (done ideas stay in place, an eye hides them) and C (swipe + To do / Done tabs).
 
 ### Edit and delete (note sheet)
 Edit (pencil) is offered only when the status is READY or FAILED, so the job can't overwrite the user's words;
@@ -268,6 +279,9 @@ adb lives in `~/Library/Android/sdk/platform-tools`.
   (INSTALL_FAILED_UPDATE_INCOMPATIBLE): uninstall first (this deletes the notes; `allowBackup=false`).
 
 ## Plan
+Next release: v1.1.0 = checking ideas off (set `versionName = "1.1.0"`, `versionCode = 2` in app/build.gradle.kts, build the signed release,
+install it OVER the user's v1.0.0 with `adb install -r` (same key, so the notes survive and the migration runs), tag, GitHub release).
+
 Order agreed 2026-11-22: edit + delete notes (done) → design pass (done, incl. logo) →
 release build for daily use.
 

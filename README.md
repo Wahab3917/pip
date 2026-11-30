@@ -32,6 +32,7 @@ Everything runs on the phone. The app has no internet permission, so it could no
 - **Writes it down offline.** A background job transcribes each note with Whisper base.en. Nothing waits for it: you can keep catching thoughts while it works.
 - **Works with the screen off.** A foreground microphone service keeps the wake word listening in your pocket. It pauses itself during calls and when another app is using the mic, and restarts after a reboot.
 - **A notebook, not a feed.** The Pocket lists your thoughts grouped by day, in a serif face because they are your words. Open one to read it, play the recording, edit the text, or delete it. Long-press to select and delete several at once.
+- **Check ideas off instead of deleting them.** Tap the circle on an idea when you're done with it. It moves into a collapsed **Done** group at the bottom, with an Undo bar for a few seconds, and nothing is deleted: a done idea can be unchecked, opened, edited and played like any other.
 - **Sound and touch.** Three short kalimba sounds for "go ahead", "got it" and "nothing heard". In silent mode they become haptic taps.
 - **Light and dark.** Light by default, whatever the phone is set to. Dark mode is a switch in Settings and crossfades smoothly.
 - **Private by construction.** No internet permission, no analytics, no cloud backup, no accounts.
@@ -50,6 +51,15 @@ Everything runs on the phone. The app has no internet permission, so it could no
     <td align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
     <td align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
     <td align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
+  </tr>
+</table>
+
+**Checking ideas off.** Tap the circle on an idea and it moves into the Done group, still one tap away. Open an idea to check it off (or back on) from its sheet.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/pocket-done.png" width="240"><br><sub><b>Done group</b><br>checked ideas, dimmed and crossed out</sub></td>
+    <td align="center"><img src="docs/screenshots/note-done.png" width="240"><br><sub><b>A done idea</b><br>tap the green check to undo</sub></td>
   </tr>
 </table>
 
@@ -185,7 +195,8 @@ ANDROID_SERIAL=<device> ./gradlew connectedDebugAndroidTest   # on a phone or em
 | `WakeWordDetectorTest` | Kotlin wake-word scores match the Python training code |
 | `TranscriptionTest` | offline transcription, and the whole path from saving to a transcript |
 | `QuickActionTest` | the widget's switch and a catch with "Hey Pip" off |
-| `NoteEditingTest` | editing, deleting and bulk deleting on the real database |
+| `NoteEditingTest` | editing, deleting, bulk deleting and checking ideas off on the real database |
+| `MigrationTest` | updating the database keeps every existing thought (opens a real version-1 database and migrates it) |
 | `WidgetRenderTest` | renders the widget at several sizes and checks the text fits its circle |
 
 ## Privacy and permissions

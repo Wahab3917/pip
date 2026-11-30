@@ -52,6 +52,20 @@
     <string name="capture_done">Done</string>
     <string name="capture_cancel">Cancel</string>
 
+    <!-- Checking an idea off instead of deleting it -->
+    <string name="done_mark">Mark done</string>
+    <string name="done_unmark">Mark not done</string>
+    <plurals name="done_snackbar">
+        <item quantity="one">Marked done</item>
+        <item quantity="other">%d marked done</item>
+    </plurals>
+    <string name="done_undo">Undo</string>
+    <string name="done_group">Done · %d</string>
+    <string name="done_group_show">Show done ideas</string>
+    <string name="done_group_hide">Hide done ideas</string>
+    <string name="done_hint">Done · tap to undo</string>
+    <string name="home_all_done">Everything here is done.</string>
+
     <!-- Selecting several thoughts in the list (long-press one to start) -->
     <plurals name="home_selected">
         <item quantity="one">%d selected</item>

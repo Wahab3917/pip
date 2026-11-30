@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,10 +52,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +67,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -66,6 +76,8 @@ import one.mindly.pip.core.capture.EngineStatus
 import one.mindly.pip.core.settings.PipSettings
 import one.mindly.pip.core.storage.Thought
 import one.mindly.pip.core.storage.ThoughtStatus
+import kotlinx.coroutines.launch
+import one.mindly.pip.ui.components.CheckCircle
 import one.mindly.pip.ui.components.ConfirmDialog
 import one.mindly.pip.ui.components.Seed
 import one.mindly.pip.ui.components.Wordmark
@@ -92,7 +104,11 @@ data class PermissionState(
  * Settings. The seed button at the bottom catches a thought.
  *
  * Tapping a thought opens it (MainActivity shows the NoteSheet). Long-pressing one starts
- * selecting, for deleting several at once; back (or ✕) stops selecting.
+ * selecting, for deleting or checking off several at once; back (or ✕) stops selecting.
+ *
+ * Checking an idea off (the circle on its left) moves it into a "Done" group at the bottom of the list,
+ * collapsed until you open it, and a bar offers Undo. Nothing is deleted; a done idea can be unchecked,
+ * opened, edited and played like any other.
  * Stateless apart from the selection: it draws [state] and reports taps through callbacks.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,6 +122,7 @@ fun HomeScreen(
     onThoughtClick: (Thought) -> Unit,
     onPlay: (Thought) -> Unit,
     onDeleteThoughts: (List<Thought>) -> Unit,
+    onSetDone: (List<Thought>, Boolean) -> Unit,
     onRequestMic: () -> Unit,
     onOpenAppSettings: () -> Unit,
 ) {
@@ -120,6 +137,30 @@ fun HomeScreen(
         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
     }
     BackHandler(enabled = selecting) { selectedIds = emptySet() }
+
+    // Live ideas (grouped by day) and checked-off ones (most recently done first, in a group at the bottom).
+    val open = state.thoughts.filter { it.doneAt == null }
+    val done = state.thoughts.filter { it.doneAt != null }.sortedByDescending { it.doneAt }
+    var doneExpanded by rememberSaveable { mutableStateOf(false) }
+
+    // Checking off shows "Marked done · Undo" for a few seconds, so a stray tap costs nothing.
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalContext.current.resources
+    val undoLabel = stringResource(R.string.done_undo)
+    fun setDone(thoughts: List<Thought>, isDone: Boolean) {
+        onSetDone(thoughts, isDone)
+        if (!isDone) return
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(
+                message = resources.getQuantityString(R.plurals.done_snackbar, thoughts.size, thoughts.size),
+                actionLabel = undoLabel,
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) onSetDone(thoughts, false)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -136,6 +177,17 @@ fun HomeScreen(
                             TextButton(onClick = { selectedIds = state.thoughts.map { it.id.toString() }.toSet() }) {
                                 Text(stringResource(R.string.home_select_all))
                             }
+                        }
+                        // Checks all selected ideas off; if they are all done already, puts them back.
+                        val allDone = selected.all { it.doneAt != null }
+                        IconButton(onClick = {
+                            setDone(selected, !allDone)
+                            selectedIds = emptySet()
+                        }) {
+                            Icon(
+                                painterResource(R.drawable.ic_task_alt),
+                                stringResource(if (allDone) R.string.done_unmark else R.string.done_mark),
+                            )
                         }
                         IconButton(onClick = { confirmDelete = true }) {
                             Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.note_delete))
@@ -166,17 +218,17 @@ fun HomeScreen(
                 if (!permissions.micGranted) {
                     item { MicPermissionCard(permissions.micPermanentlyDenied, onRequestMic, onOpenAppSettings) }
                 }
-                if (state.thoughts.isEmpty()) {
+                if (state.thoughts.isEmpty() || open.isEmpty()) {
                     item {
                         Text(
-                            stringResource(R.string.home_recordings_empty),
+                            stringResource(if (state.thoughts.isEmpty()) R.string.home_recordings_empty else R.string.home_all_done),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = PipSpacing.l),
                         )
                     }
                 }
-                for ((day, thoughts) in groupByDay(state.thoughts)) {
+                for ((day, thoughts) in groupByDay(open)) {
                     item(key = "day-$day") {
                         Text(
                             dayLabel(day),
@@ -192,8 +244,32 @@ fun HomeScreen(
                             onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
                             onLongClick = { toggle(thought) },
                             onPlay = { onPlay(thought) },
+                            onCheck = { setDone(listOf(thought), true) },
                             modifier = Modifier.animateItem(placementSpec = PipMotion.listItemPlacement),
                         )
+                    }
+                }
+                if (done.isNotEmpty()) {
+                    item(key = "done-header") {
+                        DoneHeader(
+                            count = done.size,
+                            expanded = doneExpanded,
+                            onClick = { doneExpanded = !doneExpanded },
+                            modifier = Modifier.animateItem(placementSpec = PipMotion.listItemPlacement),
+                        )
+                    }
+                    if (doneExpanded) {
+                        items(done, key = { it.id }) { thought ->
+                            ThoughtCard(
+                                thought,
+                                selected = if (selecting) thought.id.toString() in selectedIds else null,
+                                onClick = { if (selecting) toggle(thought) else onThoughtClick(thought) },
+                                onLongClick = { toggle(thought) },
+                                onPlay = { onPlay(thought) },
+                                onCheck = { setDone(listOf(thought), false) },
+                                modifier = Modifier.animateItem(placementSpec = PipMotion.listItemPlacement),
+                            )
+                        }
                     }
                 }
             }
@@ -205,6 +281,24 @@ fun HomeScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = PipSpacing.l),
             ) {
                 SeedButton(onClick = onCatch)
+            }
+
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = PipSpacing.m)
+                    .padding(bottom = PipSpacing.snackbarBottom),
+            ) { data ->
+                val colors = MaterialTheme.colorScheme
+                Snackbar(
+                    data,
+                    shape = MaterialTheme.shapes.medium,
+                    containerColor = colors.inverseSurface,
+                    contentColor = colors.inverseOnSurface,
+                    actionColor = colors.inversePrimary,
+                )
             }
         }
     }
@@ -278,7 +372,8 @@ private fun MiniSwitch(checked: Boolean) {
 /**
  * A thought: its text in the serif, up to 3 lines, then the time and length. Before there's
  * text, a shimmer and "Writing it down…" (or what went wrong) with a play button, so the
- * recording is always one tap away. [selected] is null outside selection mode.
+ * recording is always one tap away. [selected] is null outside selection mode; then the circle on the
+ * left checks the idea off (empty = live, ticked = done, shown dimmed with a line through its text).
  */
 @Composable
 private fun ThoughtCard(
@@ -287,12 +382,14 @@ private fun ThoughtCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onPlay: () -> Unit,
+    onCheck: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
     val text = thought.transcript?.takeIf { thought.status == ThoughtStatus.READY && it.isNotBlank() }
+    val isDone = thought.doneAt != null
     val seconds = (thought.durationMs / 1000).toInt()
     val meta = DateFormat.getTimeFormat(context).format(Date(thought.createdAt.toEpochMilli())) +
         " · " + stringResource(R.string.thought_duration, seconds / 60, seconds % 60)
@@ -300,18 +397,28 @@ private fun ThoughtCard(
     Row(
         modifier
             .fillMaxWidth()
+            .alpha(if (isDone) 0.6f else 1f)
             .clip(shape)
             .background(if (selected == true) colors.primaryContainer else colors.surfaceContainer)
             .border(PipSpacing.hairline, if (selected == true) colors.primary else colors.outlineVariant, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(start = PipSpacing.m, end = PipSpacing.s, top = 14.dp, bottom = 14.dp),
+            // The check circle has its own 44 dp tap area, so the card's left padding is smaller when it shows.
+            .padding(start = if (selected == null) PipSpacing.xs else PipSpacing.m, end = PipSpacing.s, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PipSpacing.s),
+        horizontalArrangement = Arrangement.spacedBy(PipSpacing.xs),
     ) {
         if (selected != null) Checkbox(checked = selected, onCheckedChange = { onClick() })
+        else CheckCircle(checked = isDone, onToggle = onCheck)
         Column(Modifier.weight(1f).padding(end = PipSpacing.s), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when {
-                text != null -> Text(text, style = PipType.thought, color = colors.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                text != null -> Text(
+                    text,
+                    style = PipType.thought,
+                    color = if (isDone) colors.onSurfaceVariant else colors.onSurface,
+                    textDecoration = if (isDone) TextDecoration.LineThrough else null,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 thought.status == ThoughtStatus.CAUGHT || thought.status == ThoughtStatus.TRANSCRIBING -> Shimmer()
                 else -> Text(
                     stringResource(if (thought.status == ThoughtStatus.FAILED) R.string.thought_failed else R.string.thought_no_words),
@@ -334,6 +441,30 @@ private fun ThoughtCard(
                 Icon(painterResource(R.drawable.ic_play), stringResource(R.string.thought_play), tint = colors.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** "Done · 3" with a chevron: opens and closes the group of checked-off ideas. */
+@Composable
+private fun DoneHeader(count: Int, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.done_group, count)
+    val action = stringResource(if (expanded) R.string.done_group_hide else R.string.done_group_show)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "$label. $action" }
+            .padding(vertical = PipSpacing.s, horizontal = PipSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PipSpacing.xs),
+    ) {
+        Icon(
+            painterResource(if (expanded) R.drawable.ic_expand_more else R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(label, style = PipType.dayLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -444,7 +575,7 @@ private fun HomeScreenPreview() {
             ),
             permissions = PermissionState(micGranted = true, micPermanentlyDenied = false, notificationsGranted = true),
             onToggleListening = {}, onCatch = {}, onOpenSettings = {}, onThoughtClick = {}, onPlay = {},
-            onDeleteThoughts = {}, onRequestMic = {}, onOpenAppSettings = {},
+            onDeleteThoughts = {}, onSetDone = { _, _ -> }, onRequestMic = {}, onOpenAppSettings = {},
         )
     }
 }

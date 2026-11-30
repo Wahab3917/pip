@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.util.UUID
 
 @Dao
@@ -30,6 +31,10 @@ interface ThoughtDao {
 
     @Query("UPDATE thoughts SET transcript = :transcript, status = 'READY' WHERE id = :id")
     suspend fun setTranscript(id: UUID, transcript: String)
+
+    /** Checks ideas off ([doneAt] = now) or back on (null). */
+    @Query("UPDATE thoughts SET doneAt = :doneAt WHERE id IN (:ids)")
+    suspend fun setDone(ids: List<UUID>, doneAt: Instant?)
 
     @Query("DELETE FROM thoughts WHERE id = :id")
     suspend fun delete(id: UUID)

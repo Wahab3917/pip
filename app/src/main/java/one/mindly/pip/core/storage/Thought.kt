@@ -23,6 +23,11 @@ data class Thought(
     val remindAt: Instant? = null,
     val status: ThoughtStatus = ThoughtStatus.CAUGHT,
     val state: ThoughtState = ThoughtState.POCKET,
+    /**
+     * When the user checked this idea off, or null while it is still live. Checking is not deleting: the
+     * recording and text stay, and un-checking sets this back to null. (Added in database version 2.)
+     */
+    val doneAt: Instant? = null,
 )
 
 /** What kind of thought it is. THOUGHT is the catch-all until Phase 2 categorises it. */

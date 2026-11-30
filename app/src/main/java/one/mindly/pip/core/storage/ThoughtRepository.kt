@@ -62,6 +62,10 @@ class ThoughtRepository(
     /** Bulk delete from the list's selection mode; same rules as [delete], one thought at a time. */
     suspend fun deleteAll(thoughts: Collection<Thought>) = thoughts.forEach { delete(it) }
 
+    /** Checks ideas off (done = true) or back on. Nothing is deleted either way. */
+    suspend fun setDone(thoughts: Collection<Thought>, done: Boolean) =
+        dao.setDone(thoughts.map { it.id }, if (done) Instant.now() else null)
+
     /** "Try again" for a failed transcript: put it back in the queue. */
     suspend fun retryTranscription(id: UUID) {
         dao.setStatus(id, ThoughtStatus.CAUGHT)

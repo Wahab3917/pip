@@ -33,6 +33,7 @@ object PipColors {
         val hairline = Color(0xFFE4DFD5)
         val sprout = Color(0xFF3E8E5E)
         val sproutTint = Color(0xFFDDEBDF) // Soft Sprout circle behind the seed button.
+        val sproutPale = Color(0xFF8FD1A8) // Green that reads on the dark "Undo" bar.
         val amber = Color(0xFFC98A2B)
         val clay = Color(0xFFB4553F)
     }
@@ -45,6 +46,7 @@ object PipColors {
         val hairline = Color(0xFF2E2C28)
         val sprout = Color(0xFF6CC08A)
         val sproutTint = Color(0xFF243529)
+        val sproutDeep = Color(0xFF2A6643) // Green that reads on the light "Undo" bar (dark mode inverts it).
         val amber = Color(0xFFE0A94F)
         val clay = Color(0xFFD9785F)
     }
@@ -60,7 +62,7 @@ object PipColors {
             surfaceContainerHigh = card, surfaceContainerHighest = card,
             outline = graphite, outlineVariant = hairline,
             error = clay, onError = card,
-            inverseSurface = ink, inverseOnSurface = paper, scrim = ink,
+            inverseSurface = ink, inverseOnSurface = paper, inversePrimary = sproutPale, scrim = ink,
         )
     }
 
@@ -75,7 +77,7 @@ object PipColors {
             surfaceContainerHigh = card, surfaceContainerHighest = card,
             outline = graphite, outlineVariant = hairline,
             error = clay, onError = paper,
-            inverseSurface = ink, inverseOnSurface = paper, scrim = Color.Black,
+            inverseSurface = ink, inverseOnSurface = paper, inversePrimary = sproutDeep, scrim = Color.Black,
         )
     }
 }

@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
                             onThoughtClick = { openId = it.id.toString() },
                             onPlay = viewModel::togglePlayback,
                             onDeleteThoughts = viewModel::deleteAll,
+                            onSetDone = viewModel::setDone,
                             onRequestMic = requestPermissions,
                             onOpenAppSettings = ::openAppSettings,
                         )
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity() {
                                 onTogglePlay = { viewModel.togglePlayback(open) },
                                 onSeek = { viewModel.seek(open, it) },
                                 onRetry = { viewModel.retryTranscription(open.id) },
+                                onToggleDone = { viewModel.setDone(listOf(open), open.doneAt == null) },
                                 onStartEdit = viewModel::stopPlayback,
                                 onSaveText = { viewModel.editTranscript(open.id, it) },
                                 onDelete = {

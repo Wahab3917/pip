@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -36,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -57,7 +59,8 @@ import one.mindly.pip.ui.theme.PipType
 
 /**
  * One thought, as a bottom sheet over the Pocket ("Pip — Design Guidelines" → Detail sheet):
- * when it was caught with Edit and Delete, then the text large in the serif, then the player.
+ * when it was caught with Check, Edit and Delete, then the text large in the serif, then the player.
+ * Check marks the idea done (it turns green, with a hint that tapping again undoes it); nothing is deleted.
  *
  * Edit turns the same sheet into the editor: it grows smoothly to full height (animateContentSize),
  * with ✕ and Save at the top. While editing, swiping the sheet away is off and back cancels the
@@ -73,6 +76,7 @@ fun NoteSheet(
     onTogglePlay: () -> Unit,
     onSeek: (Int) -> Unit,
     onRetry: () -> Unit,
+    onToggleDone: () -> Unit,
     onStartEdit: () -> Unit,
     onSaveText: (String) -> Unit,
     onDelete: () -> Unit,
@@ -117,6 +121,7 @@ fun NoteSheet(
                     onTogglePlay = onTogglePlay,
                     onSeek = onSeek,
                     onRetry = onRetry,
+                    onToggleDone = onToggleDone,
                     onEdit = {
                         onStartEdit()
                         editing = true
@@ -147,10 +152,12 @@ private fun Reader(
     onTogglePlay: () -> Unit,
     onSeek: (Int) -> Unit,
     onRetry: () -> Unit,
+    onToggleDone: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val context = LocalContext.current
+    val isDone = thought.doneAt != null
     val canEdit = thought.status == ThoughtStatus.READY || thought.status == ThoughtStatus.FAILED
     val seconds = (thought.durationMs / 1000).toInt()
     val caught = DateUtils.formatDateTime(
@@ -161,6 +168,17 @@ private fun Reader(
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(PipSpacing.m)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(caught, style = PipType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            // Check: an empty circle while the idea is live, a green tick in a soft circle once it is done.
+            IconButton(
+                onClick = onToggleDone,
+                colors = IconButtonDefaults.iconButtonColors(containerColor = if (isDone) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+            ) {
+                Icon(
+                    painterResource(if (isDone) R.drawable.ic_task_alt else R.drawable.ic_circle_outline),
+                    stringResource(if (isDone) R.string.done_unmark else R.string.done_mark),
+                    tint = if (isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (canEdit) {
                 IconButton(onClick = onEdit) {
                     Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.note_edit), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -169,6 +187,15 @@ private fun Reader(
             IconButton(onClick = onDelete) {
                 Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.note_delete), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+
+        if (isDone) {
+            Text(
+                stringResource(R.string.done_hint),
+                style = PipType.meta,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.End),
+            )
         }
 
         when (thought.status) {

@@ -9,7 +9,9 @@ import kotlinx.coroutines.withTimeout
 import one.mindly.pip.core.storage.ThoughtStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -52,6 +54,26 @@ class NoteEditingTest {
                 assertNull(repository.observe(thought.id).first())
                 assertFalse(File(app.filesDir, thought.audioPath).exists())
             }
+        } finally {
+            repository.deleteAll(thoughts)
+        }
+    }
+
+    @Test
+    fun checkingOffKeepsTheIdeaAndCanBeUndone() = runBlocking<Unit> {
+        val thoughts = List(2) { repository.saveCaught(ShortArray(16_000), 16_000) }
+        val audio = thoughts.map { File(app.filesDir, it.audioPath) }
+        try {
+            repository.setDone(listOf(thoughts[0]), true)
+            assertNotNull("checked off", repository.observe(thoughts[0].id).filterNotNull().first().doneAt)
+            assertNull("the other one is untouched", repository.observe(thoughts[1].id).filterNotNull().first().doneAt)
+            assertTrue("checking off deletes nothing", audio.all { it.exists() })
+
+            repository.setDone(listOf(thoughts[0]), false)
+            assertNull("unchecked", repository.observe(thoughts[0].id).filterNotNull().first().doneAt)
+
+            repository.setDone(thoughts, true) // several at once
+            assertTrue(thoughts.all { repository.observe(it.id).filterNotNull().first().doneAt != null })
         } finally {
             repository.deleteAll(thoughts)
         }

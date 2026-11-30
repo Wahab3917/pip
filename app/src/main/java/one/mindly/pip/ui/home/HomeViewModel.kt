@@ -82,6 +82,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { graph.repository.delete(thought) }
     }
 
+    /** Check ideas off (done = true) or back on. */
+    fun setDone(thoughts: List<Thought>, done: Boolean) {
+        viewModelScope.launch { graph.repository.setDone(thoughts, done) }
+    }
+
     fun deleteAll(thoughts: Collection<Thought>) {
         if (thoughts.any { it.id == player.state.value.id }) player.stop()
         viewModelScope.launch { graph.repository.deleteAll(thoughts) }
