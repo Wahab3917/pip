@@ -5,8 +5,8 @@
 <h1 align="center">Pip</h1>
 
 <p align="center">
-  <b>Say "Hey Pip" and catch the thought.</b><br>
-  An offline Android app that records your voice notes, writes them down on the phone, and never sends anything anywhere.
+  <b>Say "Hey Pip" and catch the idea.</b><br>
+  An offline Android app that records your voice notes and writes them down on the phone.
 </p>
 
 <p align="center">
@@ -21,17 +21,15 @@
   <img src="docs/screenshots/hero.png" alt="Pip: the Pocket list, a note, the capture screen and dark mode" width="900">
 </p>
 
-Pip has one job: catch an idea the moment it appears. Say **"Hey Pip"**, tap the quick-settings tile, or tap the widget. A short chirp tells you to speak. When you stop, a second sound tells you it is saved. In the background, Pip turns the recording into text. It works with the screen off and the phone locked.
-
-Everything runs on the phone. The app has no internet permission, so it could not upload your voice even if it wanted to.
+Pip has one job: catch the idea the moment it appears. Say **"Hey Pip"**, tap the quick-settings tile, or tap the widget. A short chirp tells you to speak. When you stop, a second sound tells you it is saved. In the background, Pip turns the recording into text. It works with the screen off and the phone locked. Everything runs on the phone.
 
 ## Features
 
-- **Four ways to catch a thought.** The "Hey Pip" wake word (a small model trained on the author's own voice), a **quick-settings tile** that works from the lock screen, a **home-screen widget**, and the seed button in the app. They all start the same capture.
-- **Never loses a thought.** The audio is written to disk first, then the database row. The "caught" sound plays only after both are safe. The transcript is derived data and can always be redone.
-- **Writes it down offline.** A background job transcribes each note with Whisper base.en. Nothing waits for it: you can keep catching thoughts while it works.
+- **Four ways to catch an idea.** The "Hey Pip" wake word (a small model trained on the author's own voice), a **quick-settings tile** that works from the lock screen, a **home-screen widget**, and the seed button in the app. They all start the same capture.
+- **Never loses an idea.** The audio is written to disk first, then the database row. The "caught" sound plays only after both are safe. The transcript is derived data and can always be redone.
+- **Writes it down offline.** A background job transcribes each note with Whisper base.en. Nothing waits for it: you can keep catching ideas while it works.
 - **Works with the screen off.** A foreground microphone service keeps the wake word listening in your pocket. It pauses itself during calls and when another app is using the mic, and restarts after a reboot.
-- **A notebook, not a feed.** The Pocket lists your thoughts grouped by day, in a serif face because they are your words. Open one to read it, play the recording, edit the text, or delete it. Long-press to select and delete several at once.
+- **A notebook, not a feed.** The Pocket lists your ideas grouped by day, in a serif face because they are your words. Open one to read it, play the recording, edit the text, or delete it. Long-press to select and delete several at once.
 - **Check ideas off instead of deleting them.** Swipe an idea to the right (or use the check inside the opened idea) when you're done with it. It moves into a collapsed **Done** group at the bottom, and nothing is deleted: a done idea can be swiped back, unchecked, opened, edited and played like any other.
 - **Sound and touch.** Three short kalimba sounds for "go ahead", "got it" and "nothing heard". In silent mode they become haptic taps.
 - **Light and dark.** Light by default, whatever the phone is set to. Dark mode is a switch in Settings and crossfades smoothly.
@@ -41,15 +39,15 @@ Everything runs on the phone. The app has no internet permission, so it could no
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>thoughts grouped by day</sub></td>
-    <td align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>A thought</b><br>read, play, edit, delete</sub></td>
+    <td align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>ideas grouped by day</sub></td>
+    <td align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>An idea</b><br>read, play, edit, delete</sub></td>
     <td align="center"><img src="docs/screenshots/edit.png" width="240"><br><sub><b>Editing</b><br>the sheet grows to full height</sub></td>
     <td align="center"><img src="docs/screenshots/capture.png" width="240"><br><sub><b>Catching</b><br>tick saves, cross discards</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/settings.png" width="240"><br><sub><b>Settings</b></sub></td>
     <td align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
-    <td align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
+    <td align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>An idea, dark</b></sub></td>
     <td align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
   </tr>
 </table>
@@ -63,7 +61,7 @@ Everything runs on the phone. The app has no internet permission, so it could no
   </tr>
 </table>
 
-**The home-screen widget** has three parts: "Pip ›" opens the app, the "Hey Pip" switch turns wake-word listening on and off, and the big round button catches a thought. While it is catching, the button becomes a stop square that finishes and saves the note.
+**The home-screen widget** has three parts: "Pip ›" opens the app, the "Hey Pip" switch turns wake-word listening on and off, and the big round button catches an idea. While it is catching, the button becomes a stop square that finishes and saves the note.
 
 <table>
   <tr>
@@ -124,7 +122,7 @@ Android only lets a foreground service use the microphone if it was started whil
 
 ### Storage
 
-A [Room](https://developer.android.com/training/data-storage/room) database holds one row per thought, with a stable UUID. The recordings are WAV files in the app's private storage. The schema is exported, and migrations are never destructive.
+A [Room](https://developer.android.com/training/data-storage/room) database holds one row per idea, with a stable UUID. The recordings are WAV files in the app's private storage. The schema is exported, and migrations are never destructive.
 
 ## Tech stack
 
@@ -201,7 +199,7 @@ ANDROID_SERIAL=<device> ./gradlew connectedDebugAndroidTest   # on a phone or em
 | `TranscriptionTest` | offline transcription, and the whole path from saving to a transcript |
 | `QuickActionTest` | the widget's switch and a catch with "Hey Pip" off |
 | `NoteEditingTest` | editing, deleting, bulk deleting and checking ideas off on the real database |
-| `MigrationTest` | updating the database keeps every existing thought (opens a real version-1 database and migrates it) |
+| `MigrationTest` | updating the database keeps every existing idea (opens a real version-1 database and migrates it) |
 | `WidgetRenderTest` | renders the widget at several sizes and checks the text fits its circle |
 
 ## Privacy and permissions
@@ -222,7 +220,7 @@ The shipped classifier was trained on one person's voice, so it hears that voice
 
 ## Design
 
-The look, sound and wording follow [`docs/design-guidelines.md`](docs/design-guidelines.md): warm paper, ink-black text, one seedling green, thoughts in a serif, and no shadows. Every colour, font, shape, animation timing, sound and string goes through a small theme layer (`ui/theme/`, `res/values/`, `res/raw/`), so restyling touches a handful of files and never the screens.
+The look, sound and wording follow [`docs/design-guidelines.md`](docs/design-guidelines.md): warm paper, ink-black text, one seedling green, ideas in a serif, and no shadows. Every colour, font, shape, animation timing, sound and string goes through a small theme layer (`ui/theme/`, `res/values/`, `res/raw/`), so restyling touches a handful of files and never the screens.
 
 ## Known limitations
 
@@ -235,7 +233,7 @@ The look, sound and wording follow [`docs/design-guidelines.md`](docs/design-gui
 
 ## Roadmap
 
-Search, export, onboarding, a cheaper always-on wake word (only run the model when the audio sounds like speech), optionally deleting recordings after a number of days, and, later, sending thoughts to other apps.
+Search, export, onboarding, a cheaper always-on wake word (only run the model when the audio sounds like speech), optionally deleting recordings after a number of days, and, later, sending ideas to other apps.
 
 ## Credits
 
