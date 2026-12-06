@@ -39,29 +39,27 @@ Everything runs on the phone. The app has no internet permission, so it could no
 
 ## Screenshots
 
-<table width="100%">
+<table>
   <tr>
-    <td width="25%" align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>thoughts grouped by day</sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>A thought</b><br>read, play, edit, delete</sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/edit.png" width="240"><br><sub><b>Editing</b><br>the sheet grows to full height</sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/capture.png" width="240"><br><sub><b>Catching</b><br>tick saves, cross discards</sub></td>
+    <td align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>thoughts grouped by day</sub></td>
+    <td align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>A thought</b><br>read, play, edit, delete</sub></td>
+    <td align="center"><img src="docs/screenshots/edit.png" width="240"><br><sub><b>Editing</b><br>the sheet grows to full height</sub></td>
+    <td align="center"><img src="docs/screenshots/capture.png" width="240"><br><sub><b>Catching</b><br>tick saves, cross discards</sub></td>
   </tr>
   <tr>
-    <td width="25%" align="center"><img src="docs/screenshots/settings.png" width="240"><br><sub><b>Settings</b></sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="240"><br><sub><b>Settings</b></sub></td>
+    <td align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
+    <td align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
   </tr>
 </table>
 
 **Checking ideas off.** Swipe an idea to the right and it moves into the Done group, still one tap away. Swipe it again to bring it back, or open an idea to check it off (or back on) from its sheet.
 
-<table width="100%">
+<table>
   <tr>
-    <td width="25%" align="center"><img src="docs/screenshots/pocket-done.png" width="240"><br><sub><b>Done group</b><br>checked ideas, crossed out</sub></td>
-    <td width="25%" align="center"><img src="docs/screenshots/note-done.png" width="240"><br><sub><b>A done idea</b><br>tap the green check to undo</sub></td>
-    <td width="25%"></td>
-    <td width="25%"></td>
+    <td align="center"><img src="docs/screenshots/pocket-done.png" width="184"><br><sub><b>Done group</b><br>checked ideas, crossed out</sub></td>
+    <td align="center"><img src="docs/screenshots/note-done.png" width="184"><br><sub><b>A done idea</b><br>tap the green check to undo</sub></td>
   </tr>
 </table>
 
@@ -130,15 +128,15 @@ A [Room](https://developer.android.com/training/data-storage/room) database hold
 
 ## Tech stack
 
-| Part | What |
-|---|---|
-| Language and UI | Kotlin 2.2, Jetpack Compose, Material 3 |
-| Build | Gradle (Kotlin DSL, version catalog), Android Gradle Plugin 9.5, KSP |
-| Android | minSdk 29, targetSdk 37, foreground service (microphone), quick-settings tile, app widget (RemoteViews), WorkManager 2.11, Room 2.8 |
-| On-device ML | ONNX Runtime 1.28 for the wake word, sherpa-onnx 2.0 for voice activity detection and transcription |
-| Models | openWakeWord front end (mel + embedding), the Pip classifier, Silero VAD, Whisper base.en (int8) |
-| Training | Python, PyTorch 2.8, onnxruntime, numpy |
-| Fonts | Newsreader and Instrument Sans, bundled, so they work offline |
+<table>
+  <tr><td>Language and UI</td><td>Kotlin 2.2, Jetpack Compose, Material 3</td></tr>
+  <tr><td>Build</td><td>Gradle (Kotlin DSL, version catalog), Android Gradle Plugin 9.5, KSP</td></tr>
+  <tr><td>Android</td><td>minSdk 29, targetSdk 37, foreground service (microphone), quick-settings tile, app widget (RemoteViews), WorkManager 2.11, Room 2.8</td></tr>
+  <tr><td>On-device ML</td><td>ONNX Runtime 1.28 for the wake word, sherpa-onnx 2.0 for voice activity detection and transcription</td></tr>
+  <tr><td>Models</td><td>openWakeWord front end (mel + embedding), the Pip classifier, Silero VAD, Whisper base.en (int8)</td></tr>
+  <tr><td>Training</td><td>Python, PyTorch 2.8, onnxruntime, numpy</td></tr>
+  <tr><td>Fonts</td><td>Newsreader and Instrument Sans, bundled, so they work offline</td></tr>
+</table>
 
 About 3,900 lines of Kotlin in the app, 500 in the tests, and 1,200 of Python for training and tools.
 
