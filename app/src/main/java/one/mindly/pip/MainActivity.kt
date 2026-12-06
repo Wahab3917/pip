@@ -43,6 +43,19 @@ import java.util.UUID
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HomeViewModel by viewModels()
+    private var darkBars = false
+
+    private fun applySystemBars() {
+        val style = if (darkBars) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
+    // Switching Pip's dark mode changes the app's uiMode, which resets the status-bar icon colour
+    // (dark icons on a dark screen). Set the style again once that configuration change has landed.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applySystemBars()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,8 +64,8 @@ class MainActivity : ComponentActivity() {
             val dark = state.settings.darkMode
             // Status/navigation bar icons follow Pip's own light/dark setting, not the phone's.
             LaunchedEffect(dark) {
-                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                darkBars = dark
+                applySystemBars()
             }
             PipTheme(darkTheme = dark) {
                 var permissions by remember { mutableStateOf(readPermissions(justAsked = false)) }
