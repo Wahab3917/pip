@@ -39,27 +39,29 @@ Everything runs on the phone. The app has no internet permission, so it could no
 
 ## Screenshots
 
-<table>
+<table width="100%">
   <tr>
-    <td align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>thoughts grouped by day</sub></td>
-    <td align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>A thought</b><br>read, play, edit, delete</sub></td>
-    <td align="center"><img src="docs/screenshots/edit.png" width="240"><br><sub><b>Editing</b><br>the sheet grows to full height</sub></td>
-    <td align="center"><img src="docs/screenshots/capture.png" width="240"><br><sub><b>Catching</b><br>tick saves, cross discards</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/pocket.png" width="240"><br><sub><b>Pocket</b><br>thoughts grouped by day</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/note.png" width="240"><br><sub><b>A thought</b><br>read, play, edit, delete</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/edit.png" width="240"><br><sub><b>Editing</b><br>the sheet grows to full height</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/capture.png" width="240"><br><sub><b>Catching</b><br>tick saves, cross discards</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings.png" width="240"><br><sub><b>Settings</b></sub></td>
-    <td align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
-    <td align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
-    <td align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/settings.png" width="240"><br><sub><b>Settings</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/pocket-dark.png" width="240"><br><sub><b>Dark mode</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/note-dark.png" width="240"><br><sub><b>A thought, dark</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/settings-dark.png" width="240"><br><sub><b>Settings, dark</b></sub></td>
   </tr>
 </table>
 
 **Checking ideas off.** Swipe an idea to the right and it moves into the Done group, still one tap away. Swipe it again to bring it back, or open an idea to check it off (or back on) from its sheet.
 
-<table>
+<table width="100%">
   <tr>
-    <td align="center"><img src="docs/screenshots/pocket-done.png" width="240"><br><sub><b>Done group</b><br>checked ideas, crossed out</sub></td>
-    <td align="center"><img src="docs/screenshots/note-done.png" width="240"><br><sub><b>A done idea</b><br>tap the green check to undo</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/pocket-done.png" width="240"><br><sub><b>Done group</b><br>checked ideas, crossed out</sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/note-done.png" width="240"><br><sub><b>A done idea</b><br>tap the green check to undo</sub></td>
+    <td width="25%"></td>
+    <td width="25%"></td>
   </tr>
 </table>
 
@@ -78,24 +80,29 @@ The widget images are the real widget layout rendered by an instrumented test ([
 
 ## How it works
 
-```
- "Hey Pip"  ─┐
- Pip tile   ─┤
- Widget     ─┼─►  record until 2 s of silence  ─►  WAV on disk ─► Room row ─► "caught" sound
- Seed button ┘     (voice activity detection)         (audio first)
-                                                                      │
-                          background job (WorkManager)  ◄─────────────┘
-                          Whisper base.en, on the phone  ─►  text appears in the note
+```mermaid
+flowchart LR
+    A1["Hey Pip"] --> R
+    A2["Pip tile"] --> R
+    A3["Widget"] --> R
+    A4["Seed button"] --> R
+    R["Record until 2 s of silence<br/>(voice activity detection)"] --> W["WAV on disk<br/>(audio first)"]
+    W --> DB["Room row"]
+    DB --> C["'Caught' sound"]
+    DB --> J["Background job (WorkManager)<br/>Whisper base.en, on the phone"]
+    J --> T["Text appears in the note"]
 ```
 
 ### The wake word
 
 "Hey Pip" is detected by a model trained for this project, running on ONNX Runtime. It is built on openWakeWord's frozen front end, so only a small classifier had to be trained:
 
-```
-mic (16 kHz) ─► mel spectrogram ─► speech embedding ─► Pip classifier ─► P("Hey Pip")
-                 frozen, ONNX       frozen, ONNX        trained here
-                 every 80 ms        96 numbers          last 16 embeddings (~1.3 s)
+```mermaid
+flowchart LR
+    M["Mic<br/>16 kHz"] --> MEL["Mel spectrogram<br/>frozen, ONNX<br/>every 80 ms"]
+    MEL --> E["Speech embedding<br/>frozen, ONNX<br/>96 numbers"]
+    E --> C["Pip classifier<br/>trained here<br/>last 16 embeddings (~1.3 s)"]
+    C --> P["P('Hey Pip')"]
 ```
 
 - **Why not a pretrained keyword spotter?** The first version used one. On the author's phone it caught "Hey Pip" once in three minutes of trying: "Pip" is acoustically weak (soft consonants, one short vowel). That is what led to training a custom model.
@@ -123,7 +130,7 @@ A [Room](https://developer.android.com/training/data-storage/room) database hold
 
 ## Tech stack
 
-| | |
+| Part | What |
 |---|---|
 | Language and UI | Kotlin 2.2, Jetpack Compose, Material 3 |
 | Build | Gradle (Kotlin DSL, version catalog), Android Gradle Plugin 9.5, KSP |
