@@ -163,7 +163,7 @@ private fun Reader(
     val caught = DateUtils.formatDateTime(
         context, thought.createdAt.toEpochMilli(),
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL,
-    ) + " · " + stringResource(R.string.thought_duration, seconds / 60, seconds % 60)
+    ) + " · " + stringResource(R.string.idea_duration, seconds / 60, seconds % 60)
 
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(PipSpacing.m)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -41,11 +41,11 @@
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>
     <string name="home_recordings_empty">Nothing in your pocket. Tap the seed whenever something comes up.</string>
-    <string name="thought_duration">%1$d:%2$02d</string>
-    <string name="thought_transcribing">Writing it down…</string>
-    <string name="thought_failed">Pip couldn\'t write that down. The recording is safe.</string>
-    <string name="thought_no_words">Pip heard no words. The recording is safe.</string>
-    <string name="thought_play">Play the recording</string>
+    <string name="idea_duration">%1$d:%2$02d</string>
+    <string name="idea_transcribing">Writing it down…</string>
+    <string name="idea_failed">Pip couldn\'t write that down. The recording is safe.</string>
+    <string name="idea_no_words">Pip heard no words. The recording is safe.</string>
+    <string name="idea_play">Play the recording</string>
 
     <!-- Capture overlay (shown while Pip catches an idea and the app is open) -->
     <string name="capture_listening">Listening…</string>

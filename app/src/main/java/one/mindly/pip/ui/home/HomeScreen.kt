@@ -373,7 +373,7 @@ private fun ThoughtCard(
     val doneLabel = stringResource(if (isDone) R.string.done_unmark else R.string.done_mark)
     val seconds = (thought.durationMs / 1000).toInt()
     val meta = DateFormat.getTimeFormat(context).format(Date(thought.createdAt.toEpochMilli())) +
-        " · " + stringResource(R.string.thought_duration, seconds / 60, seconds % 60)
+        " · " + stringResource(R.string.idea_duration, seconds / 60, seconds % 60)
 
     Row(
         modifier
@@ -406,14 +406,14 @@ private fun ThoughtCard(
                 )
                 thought.status == ThoughtStatus.CAUGHT || thought.status == ThoughtStatus.TRANSCRIBING -> Shimmer()
                 else -> Text(
-                    stringResource(if (thought.status == ThoughtStatus.FAILED) R.string.thought_failed else R.string.thought_no_words),
+                    stringResource(if (thought.status == ThoughtStatus.FAILED) R.string.idea_failed else R.string.idea_no_words),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
                 )
             }
             Text(
                 if (thought.status == ThoughtStatus.CAUGHT || thought.status == ThoughtStatus.TRANSCRIBING) {
-                    stringResource(R.string.thought_transcribing) + " · " + meta
+                    stringResource(R.string.idea_transcribing) + " · " + meta
                 } else {
                     meta
                 },
@@ -423,7 +423,7 @@ private fun ThoughtCard(
         }
         if (text == null && selected == null) {
             IconButton(onClick = onPlay) {
-                Icon(painterResource(R.drawable.ic_play), stringResource(R.string.thought_play), tint = colors.onSurfaceVariant)
+                Icon(painterResource(R.drawable.ic_play), stringResource(R.string.idea_play), tint = colors.onSurfaceVariant)
             }
         }
     }
