@@ -1,7 +1,7 @@
 <resources>
     <!--
         All user-facing copy lives here. Voice: "Pip — Design Guidelines" → Voice and copy.
-        Thoughts are caught and wait in your pocket. Confirmations are six words or fewer; no
+        Ideas are caught and wait in your pocket. Confirmations are six words or fewer; no
         exclamation marks, no emoji, never "AI". Pip calls itself Pip, never "I".
     -->
     <string name="app_name">Pip</string>
@@ -11,8 +11,8 @@
     <string name="channel_listening_description">Shown while Pip is listening for \"Hey Pip\".</string>
     <string name="channel_alerts_name">Alerts</string>
     <string name="notif_listening_title">Pip is listening</string>
-    <string name="notif_listening_text">Say \"Hey Pip\" to catch a thought.</string>
-    <string name="notif_catching_title">Pip is catching a thought</string>
+    <string name="notif_listening_text">Say \"Hey Pip\" to catch an idea.</string>
+    <string name="notif_catching_title">Pip is catching an idea</string>
     <string name="notif_paused_title">Pip is paused</string>
     <string name="notif_paused_until">Back at %1$s.</string>
     <string name="notif_action_pause_hour">Pause for 1 hour</string>
@@ -24,7 +24,7 @@
     <string name="status_off">Off</string>
     <string name="status_starting">Starting…</string>
     <string name="status_listening">Listening for \"Hey Pip\"</string>
-    <string name="status_capturing">Catching a thought…</string>
+    <string name="status_capturing">Catching an idea…</string>
     <string name="status_paused_user">Paused by you</string>
     <string name="status_paused_call">Paused during a call</string>
     <string name="status_paused_mic_busy">Paused: another app is using the mic</string>
@@ -37,7 +37,7 @@
     <string name="pill_turn_on">Turn on \"Hey Pip\"</string>
     <string name="pill_turn_off">Turn off \"Hey Pip\"</string>
     <string name="settings_open">Settings</string>
-    <string name="seed_catch">Catch a thought</string>
+    <string name="seed_catch">Catch an idea</string>
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>
     <string name="home_recordings_empty">Nothing in your pocket. Tap the seed whenever something comes up.</string>
@@ -47,7 +47,7 @@
     <string name="thought_no_words">Pip heard no words. The recording is safe.</string>
     <string name="thought_play">Play the recording</string>
 
-    <!-- Capture overlay (shown while Pip catches a thought and the app is open) -->
+    <!-- Capture overlay (shown while Pip catches an idea and the app is open) -->
     <string name="capture_listening">Listening…</string>
     <string name="capture_done">Done</string>
     <string name="capture_cancel">Cancel</string>
@@ -63,7 +63,7 @@
     <string name="done_hint">Done · tap to undo</string>
     <string name="home_all_done">Everything here is done.</string>
 
-    <!-- Selecting several thoughts in the list (long-press one to start) -->
+    <!-- Selecting several ideas in the list (long-press one to start) -->
     <plurals name="home_selected">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
@@ -71,12 +71,12 @@
     <string name="home_select_all">Select all</string>
     <string name="home_selection_close">Stop selecting</string>
     <plurals name="home_delete_title">
-        <item quantity="one">Delete %d thought?</item>
-        <item quantity="other">Delete %d thoughts?</item>
+        <item quantity="one">Delete %d idea?</item>
+        <item quantity="other">Delete %d ideas?</item>
     </plurals>
     <string name="home_delete_text">This removes their text and recordings from this phone. It can\'t be undone.</string>
 
-    <!-- A thought (bottom sheet) and the full-screen editor -->
+    <!-- An idea (bottom sheet) and the full-screen editor -->
     <string name="note_back">Back</string>
     <string name="note_play">Play</string>
     <string name="note_pause">Pause</string>
@@ -88,9 +88,9 @@
     <string name="note_edit">Edit</string>
     <string name="note_save">Save</string>
     <string name="note_cancel">Cancel</string>
-    <string name="note_transcript_label">Your thought</string>
+    <string name="note_transcript_label">Your idea</string>
     <string name="note_delete">Delete</string>
-    <string name="note_delete_title">Delete this thought?</string>
+    <string name="note_delete_title">Delete this idea?</string>
     <string name="note_delete_text">This removes the text and the recording from this phone. It can\'t be undone.</string>
 
     <!-- Settings -->
@@ -107,17 +107,17 @@
     <!-- Quick-settings tile and home-screen widget -->
     <string name="tile_label">Pip</string>
     <string name="widget_label">Pip</string>
-    <string name="widget_description">Catch a thought, turn on the wake word trigger.</string>
-    <string name="widget_catch_label">Catch a\nthought</string>
+    <string name="widget_description">Catch an idea, turn on the wake word trigger.</string>
+    <string name="widget_catch_label">Catch an\nidea</string>
     <string name="widget_listening">Listening…</string>
-    <string name="widget_desc_catch">Catch a thought</string>
+    <string name="widget_desc_catch">Catch an idea</string>
     <string name="widget_desc_finish">Finish and save</string>
     <string name="widget_desc_open">Open Pip</string>
     <string name="widget_desc_switch_on">Hey Pip is on. Tap to turn it off.</string>
     <string name="widget_desc_switch_off">Hey Pip is off. Tap to turn it on.</string>
 
     <!-- Permissions -->
-    <string name="perm_mic_needed">Pip needs the microphone to catch your thoughts. Audio never leaves this phone.</string>
+    <string name="perm_mic_needed">Pip needs the microphone to catch your ideas. Audio never leaves this phone.</string>
     <string name="perm_mic_grant">Allow microphone</string>
     <string name="perm_mic_denied_forever">Microphone access is off. Turn it on in Settings › Permissions.</string>
     <string name="perm_open_settings">Open settings</string>

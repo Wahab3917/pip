@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hero.png" alt="Pip: the Pocket list, a note, the capture screen and dark mode" width="900">
+  <img src="docs/screenshots/hero.png" alt="Pip: the Pocket list, an idea, the capture screen and dark mode" width="900">
 </p>
 
 Pip has one job: catch the idea the moment it appears. Say **"Hey Pip"**, tap the quick-settings tile, or tap the widget. A short chirp tells you to speak. When you stop, a second sound tells you it is saved. In the background, Pip turns the recording into text. It works with the screen off and the phone locked. Everything runs on the phone.
@@ -61,7 +61,7 @@ Pip has one job: catch the idea the moment it appears. Say **"Hey Pip"**, tap th
   </tr>
 </table>
 
-**The home-screen widget** has three parts: "Pip ›" opens the app, the "Hey Pip" switch turns wake-word listening on and off, and the big round button catches an idea. While it is catching, the button becomes a stop square that finishes and saves the note.
+**The home-screen widget** has three parts: "Pip ›" opens the app, the "Hey Pip" switch turns wake-word listening on and off, and the big round button catches an idea. While it is catching, the button becomes a stop square that finishes and saves the idea.
 
 <table>
   <tr>
@@ -72,7 +72,7 @@ Pip has one job: catch the idea the moment it appears. Say **"Hey Pip"**, tap th
   </tr>
 </table>
 
-The widget images are the real widget layout rendered by an instrumented test ([`WidgetRenderTest`](app/src/androidTest/java/one/mindly/pip/WidgetRenderTest.kt)). The app screenshots use made-up notes.
+The widget images are the real widget layout rendered by an instrumented test ([`WidgetRenderTest`](app/src/androidTest/java/one/mindly/pip/WidgetRenderTest.kt)). The app screenshots use made-up ideas.
 
 ## How it works
 
@@ -86,7 +86,7 @@ flowchart LR
     W --> DB["Room row"]
     DB --> C["'Caught' sound"]
     DB --> J["Background job (WorkManager)<br/>Whisper base.en, on the phone"]
-    J --> T["Text appears in the note"]
+    J --> T["Text appears in the idea"]
 ```
 
 ### The wake word
@@ -206,7 +206,7 @@ ANDROID_SERIAL=<device> ./gradlew connectedDebugAndroidTest   # on a phone or em
 
 | Permission | Why |
 |---|---|
-| `RECORD_AUDIO` | to hear "Hey Pip" and record your note |
+| `RECORD_AUDIO` | to hear "Hey Pip" and record your idea |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | to keep listening with the screen off |
 | `POST_NOTIFICATIONS` | the small "Pip is listening" notification, with a "Pause for 1 hour" button |
 | `RECEIVE_BOOT_COMPLETED` | to resume listening after a restart |
@@ -225,7 +225,7 @@ The look, sound and wording follow [`docs/design-guidelines.md`](docs/design-gui
 ## Known limitations
 
 - **English only.** The speech model is Whisper base.en.
-- **A crash in the middle of a note loses that note.** The recording is held in memory (up to 2 minutes) and written at the end.
+- **A crash in the middle of a recording loses that idea.** The recording is held in memory (up to 2 minutes) and written at the end.
 - **The wake word is tuned to one voice.** Expect to retrain it for yours.
 - **Android 14 and newer cannot start the microphone service from boot.** After a restart Pip posts a "tap to resume" notification instead.
 - **The widget is designed for the tall 2×2 shape** that Samsung's launcher uses. Launchers with square cells make the round button small and the label tight.
